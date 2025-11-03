@@ -22,7 +22,7 @@ class TodoController extends AbstractController
     private function returnUnauthorized()
     {
         return new JsonResponse(
-            ['error' => 'Unauthorized - You do not have permission to update this todo'],
+            ['error' => 'Unauthorized, you need to provide an identity'],
             Response::HTTP_UNAUTHORIZED
         );
     }
