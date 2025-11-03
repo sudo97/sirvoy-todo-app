@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\HttpFoundation\Cookie;
 
 #[Route('/todos')]
 class TodoController extends AbstractController
@@ -30,7 +31,17 @@ class TodoController extends AbstractController
     {
         $response = new JsonResponse($data);
         $response->headers->setCookie(
-            cookie('author_id', $authorId, time() + (365 * 24 * 3600)) // 1 year
+            new Cookie(
+                'author_id', 
+                $authorId, 
+                time() + (365 * 24 * 3600), // 1 year
+                '/',
+                null,
+                false,
+                false,
+                false,
+                'lax'
+            )
         );
         return $response;
     }
