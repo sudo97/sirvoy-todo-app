@@ -32,13 +32,4 @@ export class TodoStore {
 	createTodo(description: string) {
 		this.optimisticCreate.run(description);
 	}
-
-	get submittingItems() {
-		return this.optimisticCreate.items.map((item) => ({
-			id: `${item.id}`,
-			description: item.data,
-			done: false,
-			state: item.state
-		}));
-	}
 }
