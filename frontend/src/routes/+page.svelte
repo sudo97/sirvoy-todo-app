@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { TodoStore } from "$lib/todo.svelte";
+  import { TodoStore, type TodoCRUD } from "$lib/todo.svelte";
+	import TodoItem from "$lib/TodoItem.svelte";
   let text = $state('')
 
   function handleSubmit(e: SubmitEvent) {
@@ -8,7 +9,7 @@
     text = ''
   }
 
-  const todoCrud = {
+  const todoCrud: TodoCRUD = {
     async create(description: string) {
       if (Math.random() <= 0.1) {
         await new Promise(res => setTimeout(res, 2000))
@@ -21,6 +22,9 @@
         done: false,
         id: `${Date.now()}-${Math.random()}`
       }
+    },
+    async update(data) {
+      return data
     }
   }
 
@@ -35,7 +39,7 @@
 
 <ul>
   {#each todoStore.items as item (item.id)}
-    <li>{item.description}</li>
+    <TodoItem description={item.description} />
   {/each}
   {#each todoStore.optimisticCreate.items as item (item.id)}
     <li
