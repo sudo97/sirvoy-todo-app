@@ -34,7 +34,7 @@ export class TodoStore {
 			op: todoCrud.update,
 			timeoutMs: timeout,
 			onSuccess: (newItem) => {
-				this.items = items.map((item) => (item.id === newItem.id ? newItem : item));
+				this.items = this.items.map((item) => (item.id === newItem.id ? newItem : item));
 			}
 		});
 	}

@@ -24,6 +24,9 @@
       }
     },
     async update(data) {
+      if (Math.random() <= 0.1) {
+        await new Promise(res => setTimeout(res, 2000))
+      }
       return data
     }
   }
@@ -34,12 +37,15 @@
 <h1>TODO App</h1>
 <form onsubmit={handleSubmit}>
   <input class="border" bind:value={text} />
-  <input class="border" type="submit" />
+  <input class="border cursor-pointer" type="submit" />
 </form>
 
 <ul>
   {#each todoStore.items as item (item.id)}
-    <TodoItem description={item.description} />
+    {@const pendingItem = todoStore.optimisticUpdate.items.find(i => i.data.id === item.id)}
+    <TodoItem updateState={pendingItem?.state} description={pendingItem?.data.description ?? item.description} onTextUpdate={text => {
+      todoStore.updateTodo({id: item.id, done: item.done, description: text})
+    }}/>
   {/each}
   {#each todoStore.optimisticCreate.items as item (item.id)}
     <li

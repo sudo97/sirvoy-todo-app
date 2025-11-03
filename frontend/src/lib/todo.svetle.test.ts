@@ -34,15 +34,29 @@ describe('TodoItem', () => {
 	});
 
 	it('should update existing items', async () => {
-		const store = new TodoStore([{ id: '1', description: 'Get Hired', done: false }], {
-			create: vi.fn(),
+		let id = 1;
+		const store = new TodoStore([], {
+			create: async (description) => {
+				return {
+					id: `${id++}`,
+					description,
+					done: false
+				};
+			},
 			update: async (data) => {
 				return data;
 			}
 		});
 
+		store.createTodo('Get Hired');
+		store.createTodo('Make lunch');
+		await sleep(1);
+
 		store.updateTodo({ id: '1', description: 'Get Hired', done: true });
 		await sleep(1);
-		expect(store.items).toEqual([{ id: '1', description: 'Get Hired', done: true }]);
+		expect(store.items).toEqual([
+			{ id: '1', description: 'Get Hired', done: true },
+			{ id: '2', description: 'Make lunch', done: false }
+		]);
 	});
 });
