@@ -52,22 +52,22 @@
       {@const pendingItem = todoStore.optimisticUpdate.items.find(i => i.data.id === item.id)}
       {@const deleteStatus = todoStore.optimisticDelete.items.find(i => i.data === item.id)?.state}
       <TodoItem
-      updateState={pendingItem?.state}
-      description={pendingItem?.data.description ?? item.description}
-      onTextUpdate={text => {
-        todoStore.updateTodo({id: item.id, done: item.done, description: text})
-      }}
-      deleteState={deleteStatus}
-      onDelete={() => {
-        todoStore.deleteTodo(item.id)
-      }}
+        updateState={pendingItem?.state}
+        description={pendingItem?.data.description ?? item.description}
+        onTextUpdate={text => {
+          todoStore.updateTodo({id: item.id, done: item.done, description: text})
+        }}
+        deleteState={deleteStatus}
+        onDelete={() => {
+          todoStore.deleteTodo(item.id)
+        }}
       />
     {/each}
     {#each todoStore.optimisticCreate.items as item (item.id)}
       <li
-      class:text-black={item.state==='optimistic'}
-      class:text-gray-400={item.state==='pending'}
-      class:text-red-400={item.state === 'error'}
+        class:text-black={item.state==='optimistic'}
+        class:text-gray-400={item.state==='pending'}
+        class:text-red-400={item.state === 'error'}
       >{item.data}
     </li>
     {/each}
