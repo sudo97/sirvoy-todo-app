@@ -10,13 +10,14 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Uid\Uuid;
 
 #[Route('/todos')]
 class TodoController extends AbstractController
 {
-    private function getAuthorId(Request $request): ?string
+    private function getAuthorId(Request $request): ?Uuid
     {
-        return $request->headers->get('X-Author-Id');
+        return Uuid::fromString($request->headers->get('X-Author-Id'));
     }
 
     private function returnUnauthorized()
@@ -27,14 +28,20 @@ class TodoController extends AbstractController
         );
         $response->headers->set('Access-Control-Allow-Origin', '*');
         $response->headers->set('Access-Control-Allow-Credentials', 'true');
+        $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-author-id');
+
         return $response;
     }
 
+    // TODO remove unused argument
     private function createResponseWithCors($data, string $authorId): JsonResponse
     {
         $response = new JsonResponse($data);
         $response->headers->set('Access-Control-Allow-Origin', '*');
         $response->headers->set('Access-Control-Allow-Credentials', 'true');
+        $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-author-id');
 
         return $response;
     }
@@ -166,5 +173,16 @@ class TodoController extends AbstractController
             ['message' => 'Todo deleted successfully'],
             $authorId
         );
+    }
+
+    #[Route('', name: 'todos_options', methods: ['OPTIONS'])]
+    public function optionsTodos(): Response
+    {
+        $response = new Response();
+        $response->headers->set('Access-Control-Allow-Origin', '*');
+        $response->headers->set('Access-Control-Allow-Credentials', 'true');
+        $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-author-id');
+        return $response;
     }
 }
