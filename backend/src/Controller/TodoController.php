@@ -10,46 +10,41 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Uid\Uuid;
-use Symfony\Component\HttpFoundation\Cookie;
 
 #[Route('/todos')]
 class TodoController extends AbstractController
 {
-    private function getOrCreateAuthorId(Request $request): string
+    private function getAuthorId(Request $request): ?string
     {
-        $authorId = $request->cookies->get('author_id');
-        
-        if (!$authorId) {
-            $authorId = Uuid::v4()->toRfc4122();
-        }
-        
-        return $authorId;
+        return $request->headers->get('X-Author');
     }
 
-    private function createResponseWithAuthorCookie($data, string $authorId): JsonResponse
+    private function returnUnauthorized()
+    {
+        return new JsonResponse(
+            ['error' => 'Unauthorized - You do not have permission to update this todo'],
+            Response::HTTP_UNAUTHORIZED
+        );
+    }
+
+    private function createResponseWithCors($data, string $authorId): JsonResponse
     {
         $response = new JsonResponse($data);
-        $response->headers->setCookie(
-            new Cookie(
-                'author_id', 
-                $authorId, 
-                time() + (365 * 24 * 3600), // 1 year
-                '/',
-                null,
-                false,
-                false,
-                false,
-                'lax'
-            )
-        );
+        $response->headers->set('Access-Control-Allow-Origin', '*');
+        $response->headers->set('Access-Control-Allow-Credentials', 'true');
+
         return $response;
     }
 
     #[Route('', name: 'todo_list', methods: ['GET'])]
     public function index(Request $request, TodoRepository $todoRepository): JsonResponse
     {
-        $authorId = $this->getOrCreateAuthorId($request);
+        $authorId = $this->getAuthorId($request);
+
+        if (!$authorId) {
+            return $this->returnUnauthorized();
+        }
+
         $todos = $todoRepository->findBy(['author_id' => $authorId]);
         
         $data = [];
@@ -61,17 +56,21 @@ class TodoController extends AbstractController
             ];
         }
 
-        return $this->createResponseWithAuthorCookie($data, $authorId);
+        return $this->createResponseWithCors($data, $authorId);
     }
 
     #[Route('', name: 'todo_create', methods: ['POST'])]
     public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
-        $authorId = $this->getOrCreateAuthorId($request);
+        $authorId = $this->getAuthorId($request);
+        if (!$authorId) {
+            return this->returnUnauthorized();
+        }
+
         $data = json_decode($request->getContent(), true);
 
         if (!isset($data['description'])) {
-            return $this->createResponseWithAuthorCookie(
+            return $this->createResponseWithCors(
                 ['error' => 'Description is required'],
                 $authorId
             )->setStatusCode(Response::HTTP_BAD_REQUEST);
@@ -85,7 +84,7 @@ class TodoController extends AbstractController
         $entityManager->persist($todo);
         $entityManager->flush();
 
-        return $this->createResponseWithAuthorCookie(
+        return $this->createResponseWithCors(
             [
                 'id' => $todo->getId(),
                 'description' => $todo->getDescription(),
@@ -102,11 +101,14 @@ class TodoController extends AbstractController
         EntityManagerInterface $entityManager,
         TodoRepository $todoRepository
     ): JsonResponse {
-        $authorId = $this->getOrCreateAuthorId($request);
+        $authorId = $this->getAuthorId($request);
+        if (!$authorId) {
+            return this->returnUnauthorized();
+        }
 
         // Verify ownership
         if ($todo->getAuthorId() !== $authorId) {
-            return $this->createResponseWithAuthorCookie(
+            return $this->createResponseWithCors(
                 ['error' => 'Todo not found'],
                 $authorId
             )->setStatusCode(Response::HTTP_NOT_FOUND);
@@ -124,7 +126,7 @@ class TodoController extends AbstractController
 
         $entityManager->flush();
 
-        return $this->createResponseWithAuthorCookie(
+        return $this->createResponseWithCors(
             [
                 'id' => $todo->getId(),
                 'description' => $todo->getDescription(),
@@ -141,11 +143,14 @@ class TodoController extends AbstractController
         EntityManagerInterface $entityManager,
         TodoRepository $todoRepository
     ): JsonResponse {
-        $authorId = $this->getOrCreateAuthorId($request);
+        $authorId = $this->getAuthorId($request);
+        if (!$authorId) {
+            return this->returnUnauthorized();
+        }
 
         // Verify ownership
         if ($todo->getAuthorId() !== $authorId) {
-            return $this->createResponseWithAuthorCookie(
+            return $this->createResponseWithCors(
                 ['error' => 'Todo not found'],
                 $authorId
             )->setStatusCode(Response::HTTP_NOT_FOUND);
@@ -154,7 +159,7 @@ class TodoController extends AbstractController
         $entityManager->remove($todo);
         $entityManager->flush();
 
-        return $this->createResponseWithAuthorCookie(
+        return $this->createResponseWithCors(
             ['message' => 'Todo deleted successfully'],
             $authorId
         );
