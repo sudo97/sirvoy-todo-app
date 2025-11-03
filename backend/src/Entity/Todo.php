@@ -4,7 +4,7 @@ namespace App\Entity;
 
 use App\Repository\TodoRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Uid\Uuid;
+use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity(repositoryClass: TodoRepository::class)]
 class Todo
@@ -21,7 +21,7 @@ class Todo
     private ?bool $done = null;
 
     #[ORM\Column(type: 'uuid')]
-    private ?Uuid $author_id = null;
+    private ?UuidInterface $author_id = null;
 
     public function getId(): ?int
     {
@@ -52,12 +52,12 @@ class Todo
         return $this;
     }
 
-    public function getAuthorId(): ?Uuid
+    public function getAuthorId(): ?UuidInterface
     {
         return $this->author_id;
     }
 
-    public function setAuthorId(Uuid $author_id): static
+    public function setAuthorId(UuidInterface $author_id): static
     {
         $this->author_id = $author_id;
 
