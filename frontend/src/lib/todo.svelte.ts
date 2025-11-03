@@ -1,3 +1,5 @@
+import { OptimisticHelper } from './optimistic-helper.svelte';
+
 export type TodoItem = {
 	id: string;
 	description: string;
@@ -9,8 +11,8 @@ export type TodoCRUD = {
 };
 
 export class TodoStore {
-	readonly items = $state<TodoItem[]>([]);
-	submittingItems = $state<Array<TodoItem & { state: 'optimistic' | 'pending' | 'error' }>>([]);
+	items = $state<TodoItem[]>([]);
+	optimisticCreate: OptimisticHelper<string, TodoItem>;
 
 	constructor(
 		items: TodoItem[],
@@ -18,29 +20,25 @@ export class TodoStore {
 		readonly timeout = 10
 	) {
 		this.items = items;
+		this.optimisticCreate = new OptimisticHelper({
+			op: todoCrud.create,
+			timeoutMs: timeout,
+			onSuccess: (item) => {
+				this.items.push(item);
+			}
+		});
 	}
 
 	createTodo(description: string) {
-		const id = `${Date.now()}`;
-		this.submittingItems.push({ description, done: false, state: 'optimistic', id });
+		this.optimisticCreate.run(description);
+	}
 
-		const timeout = setTimeout(() => {
-			this.submittingItems = this.submittingItems.map((item) =>
-				item.id === id ? { ...item, state: 'pending' } : item
-			);
-		}, this.timeout);
-
-		(async () => {
-			try {
-				const data = await this.todoCrud.create(description);
-				this.items.push(data);
-				this.submittingItems = this.submittingItems.filter((item) => item.id !== id);
-			} catch {
-				clearTimeout(timeout);
-				this.submittingItems = this.submittingItems.map((item) =>
-					item.id === id ? { ...item, state: 'error' } : item
-				);
-			}
-		})();
+	get submittingItems() {
+		return this.optimisticCreate.items.map((item) => ({
+			id: `${item.id}`,
+			description: item.data,
+			done: false,
+			state: item.state
+		}));
 	}
 }
