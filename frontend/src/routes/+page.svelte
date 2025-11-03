@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { TodoStore, type TodoCRUD } from "$lib/todo.svelte";
+  import { TodoStore } from "$lib/todo.svelte";
   import type { PageProps } from './$types';
   import TodoItem from "$lib/TodoItem.svelte";
+	import { client } from "$lib/todos-client";
 
   let { data }: PageProps = $props()
 
@@ -13,35 +14,7 @@
     text = ''
   }
 
-  const todoCrud: TodoCRUD = {
-    async create(description: string) {
-      if (Math.random() <= 0.1) {
-        await new Promise(res => setTimeout(res, 2000))
-      }
-      if (Math.random() <= 0.1) {
-        throw new Error("All is bad")
-      }
-      return {
-        description,
-        done: false,
-        id: `${Date.now()}-${Math.random()}`
-      }
-    },
-    async update(data) {
-      if (Math.random() <= 0.1) {
-        await new Promise(res => setTimeout(res, 2000))
-      }
-      return data
-    },
-    async delete(id) {
-      if (Math.random() <= 0.1) {
-        await new Promise(res => setTimeout(res, 2000))
-      }
-      return id
-    }
-  }
-
-  const todoStore = new TodoStore(data.todoItems, todoCrud, 1000)
+  const todoStore = new TodoStore(data.todos, client(data.author_id!), 1000)
 </script>
 
 <div class="items-center flex flex-col justify-center p-4">
