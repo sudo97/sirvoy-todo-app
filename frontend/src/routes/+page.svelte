@@ -54,12 +54,16 @@
       <TodoItem
         updateState={pendingItem?.state}
         description={pendingItem?.data.description ?? item.description}
+        done={item.done}
         onTextUpdate={text => {
           todoStore.updateTodo({id: item.id, done: item.done, description: text})
         }}
         deleteState={deleteStatus}
         onDelete={() => {
           todoStore.deleteTodo(item.id)
+        }}
+        onToggleDone={(done) => {
+          todoStore.updateTodo({ ...item, done })
         }}
       />
     {/each}
