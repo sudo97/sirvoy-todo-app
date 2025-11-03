@@ -1,6 +1,9 @@
 <script lang="ts">
   import { TodoStore, type TodoCRUD } from "$lib/todo.svelte";
 	import TodoItem from "$lib/TodoItem.svelte";
+
+  let { data } = $props()
+
   let text = $state('')
 
   function handleSubmit(e: SubmitEvent) {
@@ -37,7 +40,7 @@
     }
   }
 
-  const todoStore = new TodoStore([], todoCrud, 1000)
+  const todoStore = new TodoStore(data.data, todoCrud, 1000)
 </script>
 
 <div class="items-center flex flex-col justify-center p-4">
