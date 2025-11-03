@@ -15,5 +15,7 @@ export const load: PageLoad = () => {
 		}
 	];
 
-	return mockTodoItems;
+	return {
+		todoItems: mockTodoItems
+	};
 };

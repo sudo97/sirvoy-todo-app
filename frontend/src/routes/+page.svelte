@@ -41,7 +41,7 @@
     }
   }
 
-  const todoStore = new TodoStore(data, todoCrud, 1000)
+  const todoStore = new TodoStore(data.todoItems, todoCrud, 1000)
 </script>
 
 <div class="items-center flex flex-col justify-center p-4">
