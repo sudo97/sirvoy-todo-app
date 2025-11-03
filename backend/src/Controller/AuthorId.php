@@ -11,8 +11,13 @@ use Symfony\Component\Routing\Annotation\Route;
 class AuthorId extends AbstractController {
   #[Route('/new', name: 'new_author_id', methods: ['GET'])]
   public function newAuthorId() {
-    return new JsonResponse([
+    $response = new JsonResponse([
       'author_id' => Uuid::v4()->toRfc4122()
     ]);
+
+    $response->headers->set('Access-Control-Allow-Origin', '*');
+    $response->headers->set('Access-Control-Allow-Credentials', 'true');
+
+    return $response;
   }
 }

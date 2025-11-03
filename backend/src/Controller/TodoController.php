@@ -16,15 +16,18 @@ class TodoController extends AbstractController
 {
     private function getAuthorId(Request $request): ?string
     {
-        return $request->headers->get('X-Author');
+        return $request->headers->get('X-Author-Id');
     }
 
     private function returnUnauthorized()
     {
-        return new JsonResponse(
+        $response = new JsonResponse(
             ['error' => 'Unauthorized, you need to provide an identity'],
             Response::HTTP_UNAUTHORIZED
         );
+        $response->headers->set('Access-Control-Allow-Origin', '*');
+        $response->headers->set('Access-Control-Allow-Credentials', 'true');
+        return $response;
     }
 
     private function createResponseWithCors($data, string $authorId): JsonResponse
