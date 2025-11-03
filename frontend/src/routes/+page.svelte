@@ -28,6 +28,12 @@
         await new Promise(res => setTimeout(res, 2000))
       }
       return data
+    },
+    async delete(id) {
+      if (Math.random() <= 0.1) {
+        await new Promise(res => setTimeout(res, 2000))
+      }
+      return id
     }
   }
 
@@ -43,9 +49,18 @@
 <ul>
   {#each todoStore.items as item (item.id)}
     {@const pendingItem = todoStore.optimisticUpdate.items.find(i => i.data.id === item.id)}
-    <TodoItem updateState={pendingItem?.state} description={pendingItem?.data.description ?? item.description} onTextUpdate={text => {
+    {@const deleteStatus = todoStore.optimisticDelete.items.find(i => i.data === item.id)?.state}
+    <TodoItem
+    updateState={pendingItem?.state}
+    description={pendingItem?.data.description ?? item.description}
+    onTextUpdate={text => {
       todoStore.updateTodo({id: item.id, done: item.done, description: text})
-    }}/>
+    }}
+    deleteState={deleteStatus}
+    onDelete={() => {
+      todoStore.deleteTodo(item.id)
+    }}
+    />
   {/each}
   {#each todoStore.optimisticCreate.items as item (item.id)}
     <li

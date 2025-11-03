@@ -6,7 +6,7 @@ const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
 describe('TodoItem', () => {
 	it('is initialized with todo items', () => {
 		const data: TodoItem[] = [{ description: '', done: false, id: '' }];
-		const store = new TodoStore(data, { create: vi.fn(), update: vi.fn() });
+		const store = new TodoStore(data, { create: vi.fn(), update: vi.fn(), delete: vi.fn() });
 		expect(store.items).toEqual(data);
 	});
 
@@ -20,7 +20,8 @@ describe('TodoItem', () => {
 					done: false
 				};
 			},
-			update: vi.fn()
+			update: vi.fn(),
+			delete: vi.fn()
 		});
 		store.createTodo('abcd');
 		await sleep(11);
@@ -45,7 +46,8 @@ describe('TodoItem', () => {
 			},
 			update: async (data) => {
 				return data;
-			}
+			},
+			delete: vi.fn()
 		});
 
 		store.createTodo('Get Hired');
@@ -58,5 +60,17 @@ describe('TodoItem', () => {
 			{ id: '1', description: 'Get Hired', done: true },
 			{ id: '2', description: 'Make lunch', done: false }
 		]);
+	});
+
+	it('should delete items', async () => {
+		const store = new TodoStore([{ id: '1', description: 'dec', done: false }], {
+			create: vi.fn(),
+			update: vi.fn(),
+			delete: async (id) => id
+		});
+
+		store.deleteTodo('1');
+		await sleep(1);
+		expect(store.items).toEqual([]);
 	});
 });
