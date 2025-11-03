@@ -8,11 +8,13 @@ export type TodoItem = {
 
 export type TodoCRUD = {
 	create: (description: string) => Promise<TodoItem>;
+	update: (item: TodoItem) => Promise<TodoItem>;
 };
 
 export class TodoStore {
 	items = $state<TodoItem[]>([]);
 	optimisticCreate: OptimisticHelper<string, TodoItem>;
+	optimisticUpdate: OptimisticHelper<TodoItem, TodoItem>;
 
 	constructor(
 		items: TodoItem[],
@@ -27,9 +29,21 @@ export class TodoStore {
 				this.items.push(item);
 			}
 		});
+
+		this.optimisticUpdate = new OptimisticHelper({
+			op: todoCrud.update,
+			timeoutMs: timeout,
+			onSuccess: (newItem) => {
+				this.items = items.map((item) => (item.id === newItem.id ? newItem : item));
+			}
+		});
 	}
 
 	createTodo(description: string) {
 		this.optimisticCreate.run(description);
+	}
+
+	updateTodo(item: TodoItem) {
+		this.optimisticUpdate.run(item);
 	}
 }
