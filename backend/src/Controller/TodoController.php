@@ -190,4 +190,15 @@ class TodoController extends AbstractController
         $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Author-Id');
         return $response;
     }
+
+    #[Route('/{id}', name: 'signle_todos_options', methods: ['OPTIONS'])]
+    public function singleTodoOptions(): Response
+    {
+        $response = new Response();
+        $response->headers->set('Access-Control-Allow-Origin', '*');
+        $response->headers->set('Access-Control-Allow-Credentials', 'true');
+        $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Author-Id');
+        return $response;
+    }
 }
