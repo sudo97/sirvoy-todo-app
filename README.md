@@ -38,7 +38,7 @@ A full-stack TODO application with a Symfony JSON API backend and SvelteKit fron
 
 - Docker and Docker Compose
 - PHP with Composer
-- Node.js (v16 or higher)
+- Node.js (developed with v20)
 - Symfony CLI (optional, but recommended)
 
 ## Local Development Setup
